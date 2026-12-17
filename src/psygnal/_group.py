@@ -18,6 +18,7 @@ from typing import (
     Any,
     ClassVar,
     Literal,
+    Never,
     SupportsIndex,
     cast,
     overload,
@@ -550,7 +551,7 @@ class SignalGroup:
         """Return the number of signals in the group (not including the relay)."""
         return len(self._psygnal_instances)
 
-    def __getitem__(self, item: str) -> SignalInstance:
+    def __getitem__(self, item: str) -> SignalInstance[Never]:
         """Get a signal instance by name."""
         return self._psygnal_instances[item]
 
