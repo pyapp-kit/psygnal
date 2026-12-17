@@ -18,7 +18,9 @@ from typing import (
     Any,
     ClassVar,
     Literal,
+    Never,
     SupportsIndex,
+    cast,
     overload,
 )
 
@@ -549,7 +551,7 @@ class SignalGroup:
         """Return the number of signals in the group (not including the relay)."""
         return len(self._psygnal_instances)
 
-    def __getitem__(self, item: str) -> SignalInstance:
+    def __getitem__(self, item: str) -> SignalInstance[Never]:
         """Get a signal instance by name."""
         return self._psygnal_instances[item]
 
@@ -640,7 +642,7 @@ class SignalGroup:
         on_ref_error: RefErrorChoice = "warn",
         priority: int = 0,
         emit_on_evented_child_events: bool = False,
-    ) -> Callable[[F], F] | F:
+    ) -> Callable[..., Any]:
         if slot is None:
             return self._psygnal_relay.connect(
                 thread=thread,
@@ -653,16 +655,19 @@ class SignalGroup:
                 emit_on_evented_child_events=emit_on_evented_child_events,
             )
         else:
-            return self._psygnal_relay.connect(
-                slot,
-                thread=thread,
-                check_nargs=check_nargs,
-                check_types=check_types,
-                unique=unique,
-                max_args=max_args,
-                on_ref_error=on_ref_error,
-                priority=priority,
-                emit_on_evented_child_events=emit_on_evented_child_events,
+            return cast(
+                "F",
+                self._psygnal_relay.connect(
+                    slot,
+                    thread=thread,
+                    check_nargs=check_nargs,
+                    check_types=check_types,
+                    unique=unique,
+                    max_args=max_args,
+                    on_ref_error=on_ref_error,
+                    priority=priority,
+                    emit_on_evented_child_events=emit_on_evented_child_events,
+                ),
             )
 
     def connect_direct(
