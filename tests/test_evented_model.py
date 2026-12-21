@@ -579,6 +579,23 @@ def test_derived_events() -> None:
     mock_b.assert_called_once_with(3)
 
 
+def test_validated_assignment_events() -> None:
+    class Model(EventedModel):
+        model_config = {"validate_assignment": True, "str_strip_whitespace": True}
+        name: str
+
+    model = Model(name="Alice")
+    callback = Mock()
+    model.events.name.connect(callback)
+
+    model.name = " Alice "
+    callback.assert_not_called()
+
+    model.name = " Bob "
+    assert model.name == "Bob"
+    callback.assert_called_once_with("Bob")
+
+
 def test_root_validator_events():
     class Model(EventedModel):
         x: int
