@@ -1,3 +1,5 @@
+import gc
+import weakref
 from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import Any, ClassVar
@@ -198,6 +200,22 @@ def test_no_getattr_on_non_evented_fields() -> None:
     b_mock.assert_not_called()  # getter shouldn't have been called
     assert foo.b == 1
     b_mock.assert_called_once_with(1)  # getter should have been called only once
+
+
+def test_field_signal_releases_name() -> None:
+    # A str subclass lets us track the name even in compiled builds (#449).
+    class Name(str):
+        pass
+
+    name = Name("value")
+    name_ref = weakref.ref(name)
+    # Exercise tp_new and tp_init even when mypyc provides a vectorcall fast path.
+    signal = type.__call__(
+        _group_descriptor._DataclassFieldSignalInstance, (int,), name=name
+    )
+    del signal, name
+    gc.collect()
+    assert name_ref() is None
 
 
 def test_evented_field_connect_setattr() -> None:

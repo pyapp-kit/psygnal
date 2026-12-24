@@ -19,6 +19,7 @@ from typing import (
 
 from ._dataclass_utils import iter_fields
 from ._group import PathStep, SignalGroup
+from ._mypyc import mypyc_attr
 from ._signal import Signal, SignalInstance
 
 if TYPE_CHECKING:
@@ -132,6 +133,9 @@ def _pick_equality_operator(type_: TypeForm | None) -> EqOperator:
     return operator.eq
 
 
+# Match SignalInstance so mypyc doesn't call __init__ in both tp_new and
+# the inherited tp_init, leaking references from the first call (#449).
+@mypyc_attr(allow_interpreted_subclasses=True)
 class _DataclassFieldSignalInstance(SignalInstance):
     """The type of SignalInstance when emitting dataclass field changes."""
 
