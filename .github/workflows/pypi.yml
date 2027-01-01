@@ -16,7 +16,7 @@ jobs:
           fetch-depth: 0
       # v3 ships twine 7, which supports metadata 2.5 (hatchling's new default).
       # v3 no longer publishes a floating major tag, so pin the full version.
-      - uses: hynek/build-and-inspect-python-package@v3.0.1
+      - uses: hynek/build-and-inspect-python-package@v3.0.2
 
   build-wheels:
     name: mypyc wheels (${{ matrix.os }})
@@ -31,7 +31,7 @@ jobs:
           fetch-depth: 0
       - uses: astral-sh/setup-uv@v7
       - name: Build wheels via cibuildwheel
-        uses: pypa/cibuildwheel@v4.2
+        uses: pypa/cibuildwheel@v4.4
       - name: Upload wheels artifacts
         uses: actions/upload-artifact@v7
         with:
